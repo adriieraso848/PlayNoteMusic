@@ -12,6 +12,8 @@ app.use(express.json());
 // require("./src/models/recuperacionModel");
 
 app.use("/api/recuperaciones", recuperacionRoutes);
+const rolRoutes = require("./src/routes/rolRoutes");
+app.use("/api/roles", rolRoutes);
 
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
