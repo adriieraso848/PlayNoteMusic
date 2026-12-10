@@ -1,14 +1,13 @@
 const { DataTypes } = require('sequelize')
 const sequelize = require('../config/database')
-const Usuario = require('./usuarioModel')
 
-let Perfil = sequelize.define('Perfil', {
-  id: {
+const Perfil = sequelize.define('Perfil', {
+  IdPerfil: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true
   },
-  idUsuario: {
+  IdUsuario: {
     type: DataTypes.INTEGER,
     allowNull: false,
     unique: true
@@ -23,11 +22,8 @@ let Perfil = sequelize.define('Perfil', {
     type: DataTypes.TEXT
   }
 }, {
-  tableName: 'perfiles',
+  tableName: 'perfil',
   timestamps: false
-})
-
-Usuario.hasOne(Perfil, { foreignKey: 'idUsuario' })
-Perfil.belongsTo(Usuario, { foreignKey: 'idUsuario' })
+});
 
 module.exports = Perfil
