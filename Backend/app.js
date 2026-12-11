@@ -1,18 +1,30 @@
+require("dotenv").config();
 const express = require("express");
+const { sequelize } = require("./src/conexion/db");
+
+
 const recuperacionRoutes = require("./src/routes/recuperacionRoutes");
+const usuarioRoutes = require("./src/routes/usuarioRoutes");
+
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-
 app.use(express.json());
 
-// Si ya tienen database.js y usuarioModel.js listos, descomenta y ajusta estas líneas:
-// const sequelize = require("./src/config/database");
-// require("./src/models/usuarioModel");
-// require("./src/models/recuperacionModel");
 
 app.use("/api/recuperaciones", recuperacionRoutes);
+app.use("/api/usuarios", usuarioRoutes);
 
-app.listen(PORT, () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
-});
+
+const PORT = process.env.PORT || 3000;
+
+sequelize.authenticate()
+    .then(() => {
+        console.log("Conexión exitosa a PlayNoteMusic");
+
+        app.listen(PORT, () => {
+            console.log(`Servidor corriendo en http://localhost:${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.log("Error de conexión:", error);
+    });
