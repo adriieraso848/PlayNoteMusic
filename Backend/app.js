@@ -1,30 +1,26 @@
 require("dotenv").config();
+
 const express = require("express");
-const { sequelize } = require("./src/conexion/db");
+const cors = require("cors");
 
 
-const recuperacionRoutes = require("./src/routes/recuperacionRoutes");
-const usuarioRoutes = require("./src/routes/usuarioRoutes");
+let recuperacionRoutes = require("./src/routes/recuperacionRoutes");
+let usuarioRoutes = require("./src/routes/usuarioRoutes");
 
 
-const app = express();
+let app = express();
+
+
 app.use(express.json());
+app.use(cors());
 
 
 app.use("/api/recuperaciones", recuperacionRoutes);
 app.use("/api/usuarios", usuarioRoutes);
 
 
-const PORT = process.env.PORT || 3000;
+let port = process.env.PORT;
 
-sequelize.authenticate()
-    .then(() => {
-        console.log("Conexión exitosa a PlayNoteMusic");
-
-        app.listen(PORT, () => {
-            console.log(`Servidor corriendo en http://localhost:${PORT}`);
-        });
-    })
-    .catch((error) => {
-        console.log("Error de conexión:", error);
-    });
+app.listen(port, () => {
+    console.log("servidor ejecutandose bien " + port);
+});
