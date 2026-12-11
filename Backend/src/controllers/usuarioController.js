@@ -1,218 +1,155 @@
 
-const Usuario = require("../models/usuarioModel");
-const Rol = require("../models/rolModel");
+let usuarios = require("../models/usuariosModels");
+let roles = require("../models/rolesModels");
 
-// Consultar todos los usuarios
-const consultarUsuarios = async (req, res) => {
 
-    try {
-        const usuarioSesion = await Usuario.findByPk(req.usuario.idUsuario, {
-            include: [{ model: Rol, as: "rolUsuario" }]
+class UsuarioController {
+
+    // LISTAR TODOS LOS USUARIOS
+
+    lista = async (req, res) => {
+
+        let respuesta = await usuarios.findAll();
+
+        for (let i = 0; i < respuesta.length; i++) {
+
+            respuesta[i].contraseña = undefined;
+
+        }
+        return res.status(200).json({
+            respuesta: respuesta
         });
 
-        if (!usuarioSesion || usuarioSesion.rolUsuario.nombreRol !== "Administrador") {
-            return res.status(403).json({
-                mensaje: "No tienes permisos"
+    }
+
+
+    // BUSCAR USUARIO POR ID
+
+    buscarId = async (req, res) => {
+
+        let { id } = req.params;
+
+        let busca = await usuarios.findByPk(id);
+
+        if (busca) {
+
+            busca.contraseña = undefined;
+
+            return res.status(200).json({
+                respuesta: busca
             });
+
         }
 
-        const usuarios = await Usuario.findAll({
-            attributes: { exclude: ["contraseña"] },
-            include: [{
-                model: Rol,
-                as: "rolUsuario",
-                attributes: ["nombreRol"]
-            }]
-        });
+        else {
 
-        res.json(usuarios);
-
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al consultar usuarios",
-            error: error.message
-        });
-    }
-};
-
-
-// Consultar usuario por ID
-const consultarUsuario = async (req, res) => {
-
-    try {
-        const { id } = req.params;
-
-        const usuarioSesion = await Usuario.findByPk(req.usuario.idUsuario, {
-            include: [{ model: Rol, as: "rolUsuario" }]
-        });
-
-        const usuario = await Usuario.findByPk(id, {
-            attributes: { exclude: ["contraseña"] },
-            include: [{
-                model: Rol,
-                as: "rolUsuario",
-                attributes: ["nombreRol"]
-            }]
-        });
-
-        if (!usuario) {
             return res.status(404).json({
                 mensaje: "Usuario no encontrado"
             });
+
         }
 
-        if (
-            !usuarioSesion ||
-            (usuarioSesion.rolUsuario.nombreRol !== "Administrador" &&
-            usuarioSesion.idUsuario != id)
-        ) {
-            return res.status(403).json({
-                mensaje: "No tienes permisos"
-            });
-        }
-
-        res.json(usuario);
-
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al consultar usuario",
-            error: error.message
-        });
     }
-};
 
 
-// Actualizar usuario
-const actualizarUsuario = async (req, res) => {
+    // ACTUALIZAR USUARIO
 
-    try {
-        const { id } = req.params;
-        const { nombre, apellido, email, rol, estadoCuenta } = req.body;
+    actualizar = async (req, res) => {
 
-        const usuarioSesion = await Usuario.findByPk(req.usuario.idUsuario, {
-            include: [{ model: Rol, as: "rolUsuario" }]
-        });
+        let { id } = req.params;
 
-        const usuario = await Usuario.findByPk(id);
+        let {
+            nombre,
+            apellido,
+            email,
+            idRol
+        } = req.body;
 
-        if (!usuario) {
-            return res.status(404).json({
-                mensaje: "Usuario no encontrado"
-            });
-        }
+        let busca = await usuarios.findByPk(id);
 
-        if (!usuarioSesion) {
-            return res.status(401).json({
-                mensaje: "Usuario no autenticado"
-            });
-        }
+        if (busca) {
 
-        const esAdministrador =
-            usuarioSesion.rolUsuario.nombreRol === "Administrador";
+            let buscaRol = await roles.findByPk(idRol);
 
-        if (!esAdministrador && usuarioSesion.idUsuario != id) {
-            return res.status(403).json({
-                mensaje: "No tienes permisos para actualizar este usuario"
-            });
-        }
+            if (buscaRol) {
 
-        const datosActualizar = {};
+                await busca.update({
 
-        if (nombre !== undefined) datosActualizar.nombre = nombre;
-        if (apellido !== undefined) datosActualizar.apellido = apellido;
-        if (email !== undefined) datosActualizar.email = email;
+                    nombre,
+                    apellido,
+                    email,
+                    idRol
 
-        if (esAdministrador) {
+                });
 
-            if (rol !== undefined) {
-                const rolExiste = await Rol.findByPk(rol);
+                busca.contraseña = undefined;
 
-                if (!rolExiste) {
-                    return res.status(400).json({
-                        mensaje: "El rol no existe"
-                    });
-                }
+                return res.status(200).json({
 
-                datosActualizar.rol = rol;
+                    mensaje: "Usuario actualizado correctamente",
+                    registro: busca
+
+                });
+
             }
 
-            if (estadoCuenta !== undefined) {
-                datosActualizar.estadoCuenta = estadoCuenta;
+            else {
+
+                return res.status(404).json({
+                    mensaje: "Rol no encontrado"
+                });
+
             }
+
         }
 
-        await usuario.update(datosActualizar);
+        else {
 
-        const usuarioActualizado = await Usuario.findByPk(id, {
-            attributes: { exclude: ["contraseña"] },
-            include: [{
-                model: Rol,
-                as: "rolUsuario",
-                attributes: ["nombreRol"]
-            }]
-        });
-
-        res.json({
-            mensaje: "Usuario actualizado correctamente",
-            usuario: usuarioActualizado
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al actualizar usuario",
-            error: error.message
-        });
-    }
-};
-
-
-// Desactivar usuario
-const eliminarUsuario = async (req, res) => {
-
-    try {
-        const { id } = req.params;
-
-        const usuarioSesion = await Usuario.findByPk(req.usuario.idUsuario, {
-            include: [{ model: Rol, as: "rolUsuario" }]
-        });
-
-        if (
-            !usuarioSesion ||
-            usuarioSesion.rolUsuario.nombreRol !== "Administrador"
-        ) {
-            return res.status(403).json({
-                mensaje: "No tienes permisos para desactivar usuarios"
-            });
-        }
-
-        const usuario = await Usuario.findByPk(id);
-
-        if (!usuario) {
             return res.status(404).json({
                 mensaje: "Usuario no encontrado"
             });
+
         }
 
-        await usuario.update({
-            estadoCuenta: "inactivo"
-        });
-
-        res.json({
-            mensaje: "Usuario desactivado correctamente"
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al desactivar usuario",
-            error: error.message
-        });
     }
-};
 
 
-module.exports = {
-    consultarUsuarios,
-    consultarUsuario,
-    actualizarUsuario,
-    eliminarUsuario
-};
+    // DESACTIVAR USUARIO
+
+    eliminar = async (req, res) => {
+
+        let { id } = req.params;
+
+        let busca = await usuarios.findByPk(id);
+
+
+        if (busca) {
+
+            await busca.update({
+
+                estadoCuenta: "Inactivo"
+
+            });
+
+            return res.status(200).json({
+
+                mensaje: "Usuario desactivado correctamente"
+
+            });
+
+        }
+
+        else {
+
+            return res.status(404).json({
+                mensaje: "Usuario no encontrado"
+            });
+
+        }
+
+    }
+
+}
+
+
+module.exports = UsuarioController;
