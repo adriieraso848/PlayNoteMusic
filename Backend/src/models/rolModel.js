@@ -1,26 +1,28 @@
 const { DataTypes } = require("sequelize");
-const sequelize = require("../config/database");
+const { sequelize } = require("../conexion/db");
 
 const Rol = sequelize.define(
     "Rol",
     {
-        id: {
+        idRol: {
             type: DataTypes.INTEGER,
             primaryKey: true,
             autoIncrement: true
         },
-        nombre: {
-            type: DataTypes.STRING,
+        nombreRol: {
+            type: DataTypes.STRING(50),
             allowNull: false,
             unique: true
         },
         descripcion: {
-            type: DataTypes.STRING,
-            allowNull: true
+            type: DataTypes.STRING(255)
+        },
+        fechaCreacion: {
+            type: DataTypes.DATE
         }
     },
     {
-        tableName: "roles",
+        tableName: "rol",
         timestamps: false
     }
 );
