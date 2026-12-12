@@ -1,4 +1,6 @@
+
 import { Link, Routes, Route, useLocation } from 'react-router-dom'
+
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
@@ -6,8 +8,11 @@ import RecuperarPassword from './pages/RecuperarPassword.jsx'
 import Cursos from './pages/Cursos.jsx'
 import DetalleCurso from './pages/DetalleCurso.jsx'
 import Inscripcion from './pages/Inscripcion.jsx'
-import Usuarios from "./pages/Admin/Usuarios.jsx";
-import EditarUsuario from "./pages/Admin/EditarUsuarios.jsx";
+
+import Roles from './pages/Roles.jsx'
+
+import Usuarios from './pages/Admin/Usuarios.jsx'
+import EditarUsuario from './pages/Admin/EditarUsuarios.jsx'
 
 function App() {
 
@@ -57,7 +62,6 @@ function App() {
 
             )}
 
-
             {/* RUTAS */}
             <Routes>
 
@@ -75,9 +79,13 @@ function App() {
 
                 <Route path="/inscripcion" element={<Inscripcion />} />
 
+                {/* GESTIÓN DE ROLES */}
+                <Route path="/roles" element={<Roles />} />
+
+                {/* ADMINISTRACIÓN DE USUARIOS */}
                 <Route path="/admin/usuarios" element={<Usuarios />} />
 
-                <Route path="/admin/usuarios/editar/:id" element={ <EditarUsuario /> } />
+                <Route path="/admin/usuarios/editar/:id" element={<EditarUsuario />} />
 
             </Routes>
 
