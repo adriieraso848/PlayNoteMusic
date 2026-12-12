@@ -1,6 +1,9 @@
 const express = require('express')
 const router = express.Router()
-const {crearPerfil,obtenerPerfiles,obtenerPerfilPorId,actualizarPerfil,eliminarPerfil} = require('../controllers/perfilController')
+const { crearPerfil, obtenerPerfiles, obtenerPerfilPorId, actualizarPerfil, eliminarPerfil } = require('../controllers/perfilController')
+const verificarToken = require('../middlewares/verificarToken')
+
+router.use(verificarToken)
 
 router.post('/', crearPerfil)
 router.get('/', obtenerPerfiles)
