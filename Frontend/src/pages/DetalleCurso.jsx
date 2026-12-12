@@ -156,7 +156,7 @@ function DetalleCurso() {
 
                             <div className="bg-[#DCEEFF] rounded-2xl p-3 border border-[#DCEEFF]">
 
-                                <div className="rounded-xl overflow-hidden aspect-[4/3] bg-white">
+                                <div className="rounded-xl overflow-hidden bg-white" style={{ aspectRatio: "4 / 3" }} >
 
                                     <img
                                         src={curso.imagen}
@@ -210,7 +210,7 @@ function DetalleCurso() {
                                     className="bg-[#F5F7FA] border border-[#DCEEFF] rounded-2xl p-3 flex flex-col"
                                 >
 
-                                    <div className="rounded-xl overflow-hidden aspect-[16/10] bg-[#DCEEFF]">
+                                    <div className="rounded-xl overflow-hidden bg-[#DCEEFF]" style={{ aspectRatio: "16 / 10" }}>
 
                                         <img
                                             src={leccion.imagen}
