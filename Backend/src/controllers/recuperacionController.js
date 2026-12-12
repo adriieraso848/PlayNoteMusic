@@ -1,169 +1,162 @@
-const crypto = require("crypto");
-const bcrypt = require("bcryptjs");
-const Recuperacion = require("../models/recuperacionModel");
-const Usuario = require("../models/usuarioModel");
+let Recuperacion = require('../models/recuperacionModels')
+let usuarios = require('../models/usuariosModels')
 
-// POST /api/recuperaciones - Solicitar recuperación
-const crearSolicitud = async (req, res) => {
-  try {
-    const correoUsuario = req.body.email || req.body.correo;
+class RecuperacionController {
+    crearSolicitud = async (req, res) => {
+        let email = req.body.email
 
-    if (!correoUsuario) {
-      return res.status(400).json({ mensaje: "El email es obligatorio" });
+        if (!email) {
+            return res.status(400).json({
+                mensaje: "el correo es obligatorio"
+            })
+        }
+
+        let buscaUsuario = await usuarios.findOne({ where: { email: email } })
+
+        if (!buscaUsuario) {
+            return res.status(404).json({
+                mensaje: "el correo no corresponde a ninguna cuenta"
+            })
+        }
+
+        let tokenSimple = buscaUsuario.idUsuario + "-" + buscaUsuario.email
+        let fechaExpiracion = "15 minutos"
+
+        let respuesta = await Recuperacion.create({
+            idUsuario: buscaUsuario.idUsuario,
+            codigo: tokenSimple,
+            fechaExpiracion: fechaExpiracion,
+            estado: "pendiente"
+        })
+
+        return res.status(201).json({
+            mensaje: "solicitud de recuperacion creada",
+            idRecuperacion: respuesta.idRecuperacion,
+            tokenRecuperacion: tokenSimple,
+            fechaExpiracion: respuesta.fechaExpiracion,
+            respuesta: respuesta
+        })
     }
 
-    const usuario = await Usuario.findOne({ where: { email: correoUsuario } });
-    if (!usuario) {
-      return res.status(404).json({ mensaje: "El correo no corresponde a ninguna cuenta" });
+    lista = async (req, res) => {
+        let respuesta = await Recuperacion.findAll()
+
+        return res.status(200).json({
+            respuesta: respuesta
+        })
     }
 
-    const tokenPlano = crypto.randomBytes(20).toString("hex");
-    const codigoHash = await bcrypt.hash(tokenPlano, 10);
-    const fechaExpiracion = new Date(Date.now() + 15 * 60 * 1000);
+    buscarId = async (req, res) => {
+        let { id } = req.params
 
-    const nuevaSolicitud = await Recuperacion.create({
-      idUsuario: usuario.idUsuario,
-      codigo: codigoHash,
-      fechaExpiracion,
-      estado: "pendiente"
-    });
+        let busca = await Recuperacion.findByPk(id)
 
-    return res.status(201).json({
-      mensaje: "Solicitud de recuperación creada",
-      idRecuperacion: nuevaSolicitud.idRecuperacion,
-      tokenRecuperacion: tokenPlano,
-      fechaExpiracion: nuevaSolicitud.fechaExpiracion
-    });
-  } catch (error) {
-    return res.status(500).json({ mensaje: "Error al crear la solicitud", error: error.message });
-  }
-};
+        if (!busca) {
+            return res.status(404).json({
+                mensaje: "solicitud no encontrada"
+            })
+        }
 
-// GET /api/recuperaciones - Consultar solicitudes
-const obtenerSolicitudes = async (req, res) => {
-  try {
-    const solicitudes = await Recuperacion.findAll({
-      attributes: ["idRecuperacion", "idUsuario", "fechaExpiracion", "estado"]
-    });
-    return res.json(solicitudes);
-  } catch (error) {
-    return res.status(500).json({ mensaje: "Error al consultar solicitudes", error: error.message });
-  }
-};
-
-// GET /api/recuperaciones/:id - Consultar una solicitud por idRecuperacion
-const obtenerSolicitudPorId = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const solicitud = await Recuperacion.findOne({
-      where: { idRecuperacion: id },
-      attributes: ["idRecuperacion", "idUsuario", "fechaExpiracion", "estado"]
-    });
-
-    if (!solicitud) {
-      return res.status(404).json({ mensaje: "Solicitud no encontrada" });
+        return res.status(200).json({
+            respuesta: busca
+        })
     }
 
-    return res.json(solicitud);
-  } catch (error) {
-    return res.status(500).json({ mensaje: "Error al consultar la solicitud", error: error.message });
-  }
-};
+    actualizar = async (req, res) => {
+        let { id } = req.params
+        let { estado } = req.body
 
-// PUT /api/recuperaciones/:id - Actualizar solo el estado
-const actualizarEstado = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { estado } = req.body;
+        let busca = await Recuperacion.findByPk(id)
 
-    const estadosPermitidos = ["pendiente", "utilizada", "vencida"];
-    if (!estadosPermitidos.includes(estado)) {
-      return res.status(400).json({ mensaje: "Estado no válido" });
+        if (!busca) {
+            return res.status(404).json({
+                mensaje: "solicitud no encontrada"
+            })
+        }
+
+        let respuesta = await Recuperacion.update(
+            { estado: estado },
+            { where: { idRecuperacion: id } }
+        )
+
+        return res.status(200).json({
+            mensaje: "estado actualizado correctamente",
+            respuesta: respuesta
+        })
     }
 
-    const solicitud = await Recuperacion.findOne({ where: { idRecuperacion: id } });
-    if (!solicitud) {
-      return res.status(404).json({ mensaje: "Solicitud no encontrada" });
+    eliminar = async (req, res) => {
+        let { id } = req.params
+
+        let busca = await Recuperacion.findByPk(id)
+
+        if (!busca) {
+            return res.status(404).json({
+                mensaje: "solicitud no encontrada"
+            })
+        }
+
+        let respuesta = await Recuperacion.destroy({
+            where: { idRecuperacion: id }
+        })
+
+        return res.status(200).json({
+            mensaje: "solicitud eliminada correctamente",
+            respuesta: respuesta
+        })
     }
 
-    solicitud.estado = estado;
-    await solicitud.save();
+    restablecerPassword = async (req, res) => {
+        let { idRecuperacion, token, nuevaPassword } = req.body
 
-    return res.json({ mensaje: "Estado actualizado", solicitud });
-  } catch (error) {
-    return res.status(500).json({ mensaje: "Error al actualizar estado", error: error.message });
-  }
-};
+        if (!idRecuperacion || !token || !nuevaPassword) {
+            return res.status(400).json({
+                mensaje: "todos los campos son obligatorios"
+            })
+        }
 
-// DELETE /api/recuperaciones/:id - Cancelar solicitud
-const eliminarSolicitud = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const solicitud = await Recuperacion.findOne({ where: { idRecuperacion: id } });
+        let buscaSolicitud = await Recuperacion.findByPk(idRecuperacion)
 
-    if (!solicitud) {
-      return res.status(404).json({ mensaje: "Solicitud no encontrada" });
+        if (!buscaSolicitud) {
+            return res.status(404).json({
+                mensaje: "solicitud no encontrada"
+            })
+        }
+
+        if (buscaSolicitud.estado !== "pendiente") {
+            return res.status(400).json({
+                mensaje: "este token ya fue utilizado o no es valido"
+            })
+        }
+
+        if (buscaSolicitud.codigo !== token) {
+            return res.status(400).json({
+                mensaje: "token incorrecto"
+            })
+        }
+
+        let buscaUsuario = await usuarios.findByPk(buscaSolicitud.idUsuario)
+
+        if (!buscaUsuario) {
+            return res.status(404).json({
+                mensaje: "usuario no encontrado"
+            })
+        }
+
+        await usuarios.update(
+            { contraseña: nuevaPassword },
+            { where: { idUsuario: buscaSolicitud.idUsuario } }
+        )
+
+        await Recuperacion.update(
+            { estado: "utilizada" },
+            { where: { idRecuperacion: idRecuperacion } }
+        )
+
+        return res.status(200).json({
+            mensaje: "contraseña restablecida correctamente"
+        })
     }
+}
 
-    await solicitud.destroy();
-    return res.json({ mensaje: "Solicitud cancelada correctamente" });
-  } catch (error) {
-    return res.status(500).json({ mensaje: "Error al cancelar la solicitud", error: error.message });
-  }
-};
-
-// POST /api/recuperaciones/restablecer - Verificar token y cambiar contraseña
-const restablecerPassword = async (req, res) => {
-  try {
-    const { idRecuperacion, token, nuevaPassword } = req.body;
-
-    if (!idRecuperacion || !token || !nuevaPassword) {
-      return res.status(400).json({ mensaje: "Todos los campos son obligatorios" });
-    }
-
-    const solicitud = await Recuperacion.findOne({ where: { idRecuperacion } });
-    if (!solicitud) {
-      return res.status(404).json({ mensaje: "Solicitud no encontrada" });
-    }
-
-    if (solicitud.estado !== "pendiente") {
-      return res.status(400).json({ mensaje: "Este token ya fue utilizado o no es válido" });
-    }
-
-    if (new Date() > new Date(solicitud.fechaExpiracion)) {
-      solicitud.estado = "vencida";
-      await solicitud.save();
-      return res.status(400).json({ mensaje: "El token ha expirado" });
-    }
-
-    const tokenValido = await bcrypt.compare(token, solicitud.codigo);
-    if (!tokenValido) {
-      return res.status(400).json({ mensaje: "Token incorrecto" });
-    }
-
-    const usuario = await Usuario.findOne({ where: { idUsuario: solicitud.idUsuario } });
-    if (!usuario) {
-      return res.status(404).json({ mensaje: "Usuario no encontrado" });
-    }
-
-    const passwordHash = await bcrypt.hash(nuevaPassword, 10);
-    usuario["contraseña"] = passwordHash;
-    await usuario.save();
-
-    solicitud.estado = "utilizada";
-    await solicitud.save();
-
-    return res.json({ mensaje: "Contraseña restablecida correctamente" });
-  } catch (error) {
-    return res.status(500).json({ mensaje: "Error al restablecer la contraseña", error: error.message });
-  }
-};
-
-module.exports = {
-  crearSolicitud,
-  obtenerSolicitudes,
-  obtenerSolicitudPorId,
-  actualizarEstado,
-  eliminarSolicitud,
-  restablecerPassword
-};
+module.exports = RecuperacionController
