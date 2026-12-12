@@ -1,4 +1,3 @@
-
 import { Link, Routes, Route, useLocation } from 'react-router-dom'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
@@ -7,6 +6,8 @@ import RecuperarPassword from './pages/RecuperarPassword.jsx'
 import Cursos from './pages/Cursos.jsx'
 import DetalleCurso from './pages/DetalleCurso.jsx'
 import Inscripcion from './pages/Inscripcion.jsx'
+import Usuarios from "./pages/Admin/Usuarios.jsx";
+import EditarUsuario from "./pages/Admin/EditarUsuarios.jsx";
 
 function App() {
 
@@ -18,21 +19,21 @@ function App() {
         <>
 
             {/* ENCABEZADO */}
-            <header className="bg-white border-b border-[#DCEEFF]">
+            {!ocultarMenu && (
 
-                <nav className="max-w-7xl mx-auto flex items-center justify-between px-6 py-5">
+                <header className="bg-white border-b border-[#DCEEFF]">
 
-                    <Link to="/" className="flex items-center gap-2 text-[#16324F]">
+                    <nav className="max-w-7xl mx-auto flex items-center justify-between px-6 py-5">
 
-                        <span className="text-[#2F80ED] text-2xl">♫</span>
+                        <Link to="/" className="flex items-center gap-2 text-[#16324F]">
 
-                        <span className="text-xl font-bold">
-                            PlayNoteMusic
-                        </span>
+                            <span className="text-[#2F80ED] text-2xl">♫</span>
 
-                    </Link>
+                            <span className="text-xl font-bold">
+                                PlayNoteMusic
+                            </span>
 
-                    {!ocultarMenu && (
+                        </Link>
 
                         <div className="flex items-center gap-8 text-sm font-medium">
 
@@ -50,11 +51,11 @@ function App() {
 
                         </div>
 
-                    )}
+                    </nav>
 
-                </nav>
+                </header>
 
-            </header>
+            )}
 
 
             {/* RUTAS */}
@@ -73,6 +74,10 @@ function App() {
                 <Route path="/detalle-curso" element={<DetalleCurso />} />
 
                 <Route path="/inscripcion" element={<Inscripcion />} />
+
+                <Route path="/admin/usuarios" element={<Usuarios />} />
+
+                <Route path="/admin/usuarios/editar/:id" element={ <EditarUsuario /> } />
 
             </Routes>
 
