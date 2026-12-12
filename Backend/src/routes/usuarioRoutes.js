@@ -5,10 +5,10 @@ let jwt = require("jsonwebtoken");
 
 require("dotenv").config();
 
-let usuarios = require("../models/usuariosModels");
-let roles = require("../models/rolesModels");
+let usuarios = require("../models/usuarioModel");
+let roles = require("../models/rolModel");
 
-let UsuarioController = require("../controllers/usuarioControllers");
+let UsuarioController = require("../controllers/usuarioController");
 
 let usuarioController = new UsuarioController();
 
@@ -24,7 +24,7 @@ function verificarT(req, res, next) {
 
         let tokensb = token.split(" ")[1];
 
-        jwt.verify(tokensb, process.env.TOKEN_SECRET, async (error, datos) => {
+        jwt.verify(tokensb, process.env.JWT_SECRET, async (error, datos) => {
 
             if (error) {
 

@@ -1,6 +1,6 @@
 
-let usuarios = require("../models/usuariosModels");
-let roles = require("../models/rolesModels");
+let usuarios = require("../models/usuarioModel");
+let roles = require("../models/rolModel");
 
 
 class UsuarioController {
