@@ -6,6 +6,8 @@ import RecuperarPassword from './pages/RecuperarPassword.jsx'
 import Cursos from './pages/Cursos.jsx'
 import DetalleCurso from './pages/DetalleCurso.jsx'
 import Inscripcion from './pages/Inscripcion.jsx'
+import Usuarios from "./pages/Admin/Usuarios.jsx";
+import EditarUsuario from "./pages/Admin/EditarUsuarios.jsx";
 
 function App() {
 
@@ -72,6 +74,10 @@ function App() {
                 <Route path="/detalle-curso" element={<DetalleCurso />} />
 
                 <Route path="/inscripcion" element={<Inscripcion />} />
+
+                <Route path="/admin/usuarios" element={<Usuarios />} />
+
+                <Route path="/admin/usuarios/editar/:id" element={ <EditarUsuario /> } />
 
             </Routes>
 
