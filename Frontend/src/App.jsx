@@ -1,4 +1,3 @@
-
 import { Link, Routes, Route, useLocation } from 'react-router-dom'
 
 import Inicio from './pages/Inicio.jsx'
@@ -11,8 +10,14 @@ import Inscripcion from './pages/Inscripcion.jsx'
 
 import Roles from './pages/Roles.jsx'
 
+// Administración de usuarios
 import Usuarios from './pages/Admin/Usuarios.jsx'
 import EditarUsuario from './pages/Admin/EditarUsuarios.jsx'
+
+// Paneles según el rol
+import PanelAdministrador from './pages/paneles/PanelAdministrador.jsx'
+import PanelProfesor from './pages/paneles/PanelProfesor.jsx'
+import PanelUsuario from './pages/paneles/PanelUsuario.jsx'
 
 function App() {
 
@@ -23,7 +28,6 @@ function App() {
     return (
         <>
 
-            {/* ENCABEZADO */}
             {!ocultarMenu && (
 
                 <header className="bg-white border-b border-[#DCEEFF]">
@@ -62,7 +66,6 @@ function App() {
 
             )}
 
-            {/* RUTAS */}
             <Routes>
 
                 <Route path="/" element={<Inicio />} />
@@ -87,11 +90,17 @@ function App() {
 
                 <Route path="/admin/usuarios/editar/:id" element={<EditarUsuario />} />
 
+                {/* PANELES SEGÚN EL ROL */}
+                <Route path="/panel-administrador" element={<PanelAdministrador />} />
+
+                <Route path="/panel-profesor" element={<PanelProfesor />} />
+
+                <Route path="/panel-usuario" element={<PanelUsuario />} />
+
             </Routes>
 
         </>
     )
-
 }
 
 export default App
