@@ -10,7 +10,10 @@ const sequelize = new Sequelize(
         port: Number(process.env.TIDB_PORT),
         dialect: "mysql",
         dialectOptions: {
-            ssl: {}
+            ssl: {
+                minVersion: "TLSv1.2",
+                rejectUnauthorized: true
+            }
         },
         logging: false
     }

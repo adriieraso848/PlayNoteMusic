@@ -1,59 +1,59 @@
 
-const { DataTypes } = require("sequelize");
-const { sequelize } = require("../conexion/db");
-const Rol = require("./rolModel");
+const { DataTypes } = require('sequelize');
 
-const Usuario = sequelize.define(
-    "Usuario",
-    {
-        idUsuario: {
-            type: DataTypes.INTEGER,
-            primaryKey: true,
-            autoIncrement: true
-        },
-        nombre: {
-            type: DataTypes.STRING,
-            allowNull: false
-        },
-        apellido: {
-            type: DataTypes.STRING,
-            allowNull: false
-        },
-        email: {
-            type: DataTypes.STRING,
-            allowNull: false
-        },
-        contraseña: {
-            type: DataTypes.STRING,
-            allowNull: false
-        },
-        fechaRegistro: {
-            type: DataTypes.DATE
-        },
-        rol: {
-            type: DataTypes.INTEGER,
-            allowNull: false
-        },
-        estadoCuenta: {
-            type: DataTypes.STRING,
-            allowNull: false
-        }
+const { sequelize } = require('../conexion/db');
+
+
+const Usuario = sequelize.define('Usuario', {
+
+    idUsuario: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true
     },
-    {
-        tableName: "usuarios",
-        timestamps: false
+
+    nombre: {
+        type: DataTypes.STRING
+    },
+
+    apellido: {
+        type: DataTypes.STRING
+    },
+
+    email: {
+        type: DataTypes.STRING
+    },
+
+    contrasena: {
+        type: DataTypes.STRING,
+        field: 'contraseña'
+    },
+
+    fechaRegistro: {
+        type: DataTypes.DATE
+    },
+
+    estadoCuenta: {
+        type: DataTypes.STRING
+    },
+
+    idRol: {
+        type: DataTypes.INTEGER
     }
-);
 
-// Relación entre usuario y rol
-Usuario.belongsTo(Rol, {
-    foreignKey: "idRol",
-    as: "rolUsuario"
+}, {
+    tableName: 'usuario',
+    timestamps: false
 });
 
-Rol.hasMany(Usuario, {
-    foreignKey: "idRol",
-    as: "usuarios"
-});
+
+Usuario.associate = function(modelos) {
+
+    Usuario.belongsTo(modelos.Rol, {
+        foreignKey: 'idRol'
+    });
+
+};
+
 
 module.exports = Usuario;

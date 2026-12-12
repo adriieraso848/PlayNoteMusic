@@ -1,3 +1,4 @@
+
 const { DataTypes } = require("sequelize");
 const { sequelize } = require("../conexion/db");
 
@@ -25,5 +26,11 @@ const Rol = sequelize.define(
         timestamps: false
     }
 );
+
+Rol.associate = function(modelos) {
+    Rol.hasMany(modelos.Usuario, {
+        foreignKey: "idRol"
+    });
+};
 
 module.exports = Rol;
