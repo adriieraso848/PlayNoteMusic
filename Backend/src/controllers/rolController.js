@@ -1,30 +1,31 @@
 const Rol = require("../models/rolModel");
 const Usuario = require("../models/usuarioModel");
 
-// Crear un rol
+// POST /api/roles - Crear un rol
 const crearRol = async (req, res) => {
     try {
-        const { nombre, descripcion } = req.body;
+        const { nombreRol, descripcion } = req.body;
 
-        if (!nombre || nombre.trim() === "") {
+        if (!nombreRol || nombreRol.trim() === "") {
             return res.status(400).json({
                 mensaje: "El nombre del rol es obligatorio"
             });
         }
 
         const rolExistente = await Rol.findOne({
-            where: { nombre: nombre.trim() }
+            where: { nombreRol: nombreRol.trim() }
         });
 
         if (rolExistente) {
             return res.status(400).json({
-                mensaje: "Este nombre de rol ya existe"
+                mensaje: "Este rol ya existe"
             });
         }
 
         const nuevoRol = await Rol.create({
-            nombre: nombre.trim(),
-            descripcion
+            nombreRol: nombreRol.trim(),
+            descripcion,
+            fechaCreacion: new Date()
         });
 
         return res.status(201).json({
@@ -40,7 +41,7 @@ const crearRol = async (req, res) => {
     }
 };
 
-// Consultar todos los roles
+// GET /api/roles - Consultar todos los roles
 const obtenerRoles = async (req, res) => {
     try {
         const roles = await Rol.findAll();
@@ -55,7 +56,7 @@ const obtenerRoles = async (req, res) => {
     }
 };
 
-// Consultar un rol por su ID
+// GET /api/roles/:id - Consultar un rol
 const obtenerRolPorId = async (req, res) => {
     try {
         const { id } = req.params;
@@ -78,13 +79,13 @@ const obtenerRolPorId = async (req, res) => {
     }
 };
 
-// Actualizar un rol
+// PUT /api/roles/:id - Actualizar un rol
 const actualizarRol = async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre, descripcion } = req.body;
+        const { nombreRol, descripcion } = req.body;
 
-        if (!nombre || nombre.trim() === "") {
+        if (!nombreRol || nombreRol.trim() === "") {
             return res.status(400).json({
                 mensaje: "El nombre del rol es obligatorio"
             });
@@ -99,16 +100,16 @@ const actualizarRol = async (req, res) => {
         }
 
         const rolExistente = await Rol.findOne({
-            where: { nombre: nombre.trim() }
+            where: { nombreRol: nombreRol.trim() }
         });
 
-        if (rolExistente && rolExistente.id !== rol.id) {
+        if (rolExistente && rolExistente.idRol !== rol.idRol) {
             return res.status(400).json({
                 mensaje: "Este nombre de rol ya existe"
             });
         }
 
-        rol.nombre = nombre.trim();
+        rol.nombreRol = nombreRol.trim();
         rol.descripcion = descripcion;
 
         await rol.save();
@@ -126,7 +127,7 @@ const actualizarRol = async (req, res) => {
     }
 };
 
-// Eliminar un rol
+// DELETE /api/roles/:id - Eliminar un rol
 const eliminarRol = async (req, res) => {
     try {
         const { id } = req.params;
@@ -146,6 +147,12 @@ const eliminarRol = async (req, res) => {
         if (usuariosAsignados > 0) {
             return res.status(400).json({
                 mensaje: "No se puede eliminar el rol porque tiene usuarios asignados"
+            });
+        }
+
+        if (rol.nombreRol.toLowerCase() === "administrador") {
+            return res.status(400).json({
+                mensaje: "No se puede eliminar el rol administrador"
             });
         }
 

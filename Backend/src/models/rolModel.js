@@ -11,8 +11,7 @@ const Rol = sequelize.define(
         },
         nombreRol: {
             type: DataTypes.STRING(50),
-            allowNull: false,
-            unique: true
+            allowNull: false
         },
         descripcion: {
             type: DataTypes.STRING(255)
