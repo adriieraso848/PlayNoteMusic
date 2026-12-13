@@ -3,6 +3,9 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Swal from "sweetalert2";
 
+// Esto solo es para una animacion del login
+import mostrarTrompeta from "./animacionLogin/CargaTrompeta";
+
 function Login() {
     const navigate = useNavigate();
 
@@ -102,14 +105,10 @@ function Login() {
             JSON.stringify(usuarioActivo)
         );
 
-        // MENSAJE DE BIENVENIDA
-        await Swal.fire({
-            icon: "success",
-            title: "¡Bienvenido!",
-            text: "Inicio de sesión exitoso.",
-            showConfirmButton: false,
-            timer: 1200
-        });
+
+       // Esto solo es para una animacion del login
+        await mostrarTrompeta();
+
 
         // REDIRIGIR SEGUN EL ROL
         navigate(ruta);
@@ -117,7 +116,6 @@ function Login() {
 
     return (
         <div className="min-h-screen w-full bg-[#F6F8FB] grid grid-cols-1 lg:grid-cols-2 p-4 md:p-6 gap-6">
-
             {/* PANEL IZQUIERDO */}
             <div className="bg-[#0F2742] text-white rounded-3xl overflow-hidden flex flex-col justify-between min-h-[480px]">
                 <div className="p-8 md:p-12">
