@@ -1,0 +1,35 @@
+.trompeta-escena {
+  position: relative;
+  width: 260px;
+  height: 130px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.trompeta {
+  position: absolute;
+  left: 8px;
+  bottom: 10px;
+  width: 140px;
+  animation: trompeta-tocar 0.45s ease-in-out infinite alternate;
+}
+
+.trompeta-nota {
+  position: absolute;
+  left: 138px;
+  bottom: 34px;
+  font-size: 28px;
+  animation: trompeta-salir 0.54s ease-out both;
+}
+
+@keyframes trompeta-tocar {
+  from { transform: rotate(0) scale(1); }
+  to   { transform: rotate(-7deg) scale(1.06); }
+}
+
+@keyframes trompeta-salir {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.3); }
+  20%  { opacity: 1; }
+  65%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(75px, var(--y)) scale(1.1); }
+}
