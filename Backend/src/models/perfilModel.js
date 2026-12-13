@@ -8,7 +8,7 @@ const Perfil = sequelize.define('Perfil', {
     autoIncrement: true
   },
   IdUsuario: {
-    type: DataTypes.INTEGER,
+    type: DataTypes.INTEGER.UNSIGNED,
     allowNull: false,
     unique: true
   },

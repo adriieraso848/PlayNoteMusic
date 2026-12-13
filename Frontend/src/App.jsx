@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom'
 import Swal from 'sweetalert2'
 
@@ -49,7 +49,18 @@ function ProtegerRuta({ children, rolPermitido }) {
     }
     return children
 }
+// PROTEGER PAGINAS PARA USUARIOS CON SESION
+function ProtegerSesion({ children }) {
 
+    let token = localStorage.getItem('token')
+    let usuarioActivo = JSON.parse(localStorage.getItem('usuarioActivo') || 'null')
+
+    if (!token || !usuarioActivo) {
+        return <Navigate to="/login" replace />
+    }
+
+    return children
+}
 
 function App() {
 
@@ -57,9 +68,17 @@ function App() {
     const navigate = useNavigate()
 
     // OBTENER USUARIO ACTIVO
-    const usuarioActivo = JSON.parse(localStorage.getItem('usuarioActivo') || 'null')
+    const [usuarioActivo, setUsuarioActivo] = useState(() => {
+    return JSON.parse(localStorage.getItem('usuarioActivo') || 'null')
+    })
     const ocultarMenu = ['/login', '/registro', '/recuperar-password'].includes(location.pathname)
 
+    // ACTUALIZAR USUARIO CUANDO CAMBIA DE PAGINA
+    useEffect(() => {
+        setUsuarioActivo(
+            JSON.parse(localStorage.getItem('usuarioActivo') || 'null')
+        )
+    }, [location.pathname])
 
     // IR A LA SECCION DEL MENU (#lecciones, #como-funciona, etc.)
     useEffect(() => {
@@ -90,6 +109,7 @@ function App() {
         // ELIMINAR DATOS DE LA SESION
         localStorage.removeItem('token')
         localStorage.removeItem('usuarioActivo')
+        setUsuarioActivo(null)
         await Swal.fire({
             icon: 'success',
             title: 'Sesión cerrada',
@@ -116,6 +136,9 @@ function App() {
                 <Route path="/cursos" element={<Cursos />} />
                 <Route path="/detalle-curso" element={<DetalleCurso />} />
                 <Route path="/inscripcion" element={<Inscripcion />} />
+                {/* PERFIL PERSONAL */}
+
+                <Route path="/mi-perfil" element={<ProtegerSesion> <MiPerfil actualizarUsuario={setUsuarioActivo} /> </ProtegerSesion>}/>
 
 
                 {/* GESTION DE ROLES: SOLO ADMINISTRADOR */}
@@ -133,7 +156,6 @@ function App() {
                 <Route path="/panel-profesor" element={<ProtegerRuta rolPermitido={2}><PanelProfesor /></ProtegerRuta>} />
                 <Route path="/panel-usuario" element={<ProtegerRuta rolPermitido={1}><PanelUsuario /></ProtegerRuta>} />
 
-                <Route path="/mi-perfil"element={ <ProtegerRuta> <MiPerfil /> </ProtegerRuta>}/>
             </Routes>
         </>
     )
