@@ -93,16 +93,14 @@ function Navbar({ usuarioActivo, cerrarSesion }) {
 
                         <div className="relative" ref={perfilRef}>
 
-                            <button
-                                type="button"
-                                onClick={() => setPerfilAbierto(!perfilAbierto)}
-                                aria-haspopup="menu"
-                                aria-expanded={perfilAbierto}
-                                className="flex items-center gap-2.5 rounded-full border border-line bg-white pl-1.5 pr-3 py-1.5 hover:border-primary transition"
-                            >
+                            <button type="button" onClick={() => setPerfilAbierto(!perfilAbierto)} aria-haspopup="menu" aria-expanded={perfilAbierto} className="flex items-center gap-2.5 rounded-full border border-line bg-white pl-1.5 pr-3 py-1.5 hover:border-primary transition" >
 
-                                <span aria-hidden="true" className="w-8 h-8 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">
+                                <span className="relative w-8 h-8 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center overflow-hidden">
                                     {inicial}
+                                    {usuarioActivo.foto && (
+                                        <img src={usuarioActivo.foto} alt="Foto de perfil"  className="absolute inset-0 w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }}/>
+                                    )}
+
                                 </span>
 
                                 <span className="text-sm font-semibold text-ink max-w-[140px] truncate">
@@ -190,14 +188,7 @@ function Navbar({ usuarioActivo, cerrarSesion }) {
 
                 {/* BOTON HAMBURGUESA (MOVIL) */}
 
-                <button
-                    type="button"
-                    onClick={() => setAbierto(!abierto)}
-                    aria-expanded={abierto}
-                    aria-controls="menu-movil"
-                    aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
-                    className="md:hidden w-11 h-11 flex items-center justify-center rounded-xl border border-line bg-white text-ink"
-                >
+                <button type="button"onClick={() => setAbierto(!abierto)} aria-expanded={abierto}  aria-controls="menu-movil" aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'} className="md:hidden w-11 h-11 flex items-center justify-center rounded-xl border border-line bg-white text-ink">
 
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                         {abierto
@@ -232,8 +223,14 @@ function Navbar({ usuarioActivo, cerrarSesion }) {
 
                                 <div className="flex items-center gap-3">
 
-                                    <span aria-hidden="true" className="w-9 h-9 rounded-full bg-primary text-white font-bold flex items-center justify-center">
+                                    <span className="relative w-9 h-9 rounded-full bg-primary text-white font-bold flex items-center justify-center overflow-hidden">
+
                                         {inicial}
+
+                                            {usuarioActivo.foto && (
+                                                <img src={usuarioActivo.foto} alt="Foto de perfil" className="absolute inset-0 w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }}/>
+                                            )}
+
                                     </span>
 
                                     <div>
