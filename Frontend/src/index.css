@@ -15,3 +15,20 @@ body {
 html {
     scroll-behavior: smooth;
 }
+
+@theme {
+  --color-primary: #2563EB;
+  --color-primary-dark: #1D4ED8;
+  --color-accent: #FFB547;
+  --color-ink: #0F172A;
+  --color-muted: #475569;
+  --color-line: #E2E8F0;
+  --color-soft: #F5F8FF;
+  --color-night: #0B1730;
+  --color-sky: #60A5FA;
+}
+
+/* Ecualizador animado del hero */
+@keyframes eq { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+.eq-bar { transform-origin: bottom; animation: eq 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .eq-bar { animation: none; } }

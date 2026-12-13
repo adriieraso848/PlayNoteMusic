@@ -1,8 +1,6 @@
 
 const { DataTypes } = require('sequelize');
-
 const { sequelize } = require('../conexion/db');
-
 
 const Usuario = sequelize.define('Usuario', {
 
@@ -11,7 +9,7 @@ const Usuario = sequelize.define('Usuario', {
         primaryKey: true,
         autoIncrement: true
     },
-
+    
     nombre: {
         type: DataTypes.STRING
     },
@@ -46,7 +44,6 @@ const Usuario = sequelize.define('Usuario', {
     timestamps: false
 });
 
-
 Usuario.associate = function(modelos) {
 
     Usuario.belongsTo(modelos.Rol, {
@@ -54,6 +51,4 @@ Usuario.associate = function(modelos) {
     });
 
 };
-
-
 module.exports = Usuario;

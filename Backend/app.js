@@ -23,7 +23,7 @@ app.use("/api/perfiles", perfilRoutes);
 app.use("/api/usuarios", usuarioRoutes);
 app.use("/api/roles", rolRoutes);
 
-// Puerto del servidor
+
 const PORT = process.env.PORT || 3000;
 
 // Conexión a la base de datos
@@ -38,4 +38,3 @@ sequelize.authenticate()
     .catch((error) => {
         console.log("Error de conexión:", error);
     });
-

@@ -5,10 +5,7 @@ const router = express.Router();
 const authController = require("../controllers/authController");
 const verificarToken = require("../middlewares/verificarToken");
 
-// Registrar usuarios
 router.post("/register", authController.registrarse);
-
-// Iniciar sesión
 router.post("/login", authController.iniciarSesion);
 
 // Verificar token

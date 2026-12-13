@@ -7,6 +7,8 @@ export default function EditarUsuario() {
     const [apellido, setApellido] = useState("");
     const [email, setEmail] = useState("");
 
+    const [idRol, setIdRol] = useState("1");
+
     let { id } = useParams();
 
     let Navigate = useNavigate();
@@ -35,6 +37,7 @@ export default function EditarUsuario() {
             setNombre(datos.respuesta.nombre);
             setApellido(datos.respuesta.apellido);
             setEmail(datos.respuesta.email);
+            setIdRol(String(datos.respuesta.idRol));
 
         }
         else {
@@ -57,7 +60,8 @@ export default function EditarUsuario() {
             body: JSON.stringify({
                 nombre: nombre,
                 apellido: apellido,
-                email: email
+                email: email,
+                idRol: Number(idRol)
             })
         });
 
@@ -126,6 +130,20 @@ export default function EditarUsuario() {
                     onChange={(e) => setEmail(e.target.value)}
                 />
 
+                <label className="mb-2 block font-semibold text-[#16324F]">
+                    Rol del usuario
+                </label>
+
+                <select
+                    className="mb-7 w-full rounded-xl border border-slate-200 p-3"
+                    value={idRol}
+                    onChange={(e) => setIdRol(e.target.value)}
+                >
+                    <option value="1">Estudiante</option>
+                    <option value="2">Profesor</option>
+                    <option value="3">Administrador</option>
+                </select>
+
                 <div className="flex flex-col gap-3 sm:flex-row">
 
                     <button
@@ -141,12 +159,8 @@ export default function EditarUsuario() {
                     >
                         Cancelar
                     </Link>
-
                 </div>
-
             </div>
-
         </div>
-
     );
 }

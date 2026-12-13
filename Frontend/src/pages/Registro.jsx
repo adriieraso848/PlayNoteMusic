@@ -1,306 +1,233 @@
 
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import Swal from 'sweetalert2'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 function Registro() {
 
-    const [nombre, setNombre] = useState('')
-    const [correo, setCorreo] = useState('')
-    const [password, setPassword] = useState('')
-    const [password2, setPassword2] = useState('')
+    const navigate = useNavigate();
 
-    const navigate = useNavigate()
+    const [nombre, setNombre] = useState("");
+    const [apellido, setApellido] = useState("");
+    const [correo, setCorreo] = useState("");
+    const [password, setPassword] = useState("");
+    const [password2, setPassword2] = useState("");
 
+    async function registrarUsuario(evento) {
 
-    function registrarUsuario(evento) {
+        evento.preventDefault();
 
-        evento.preventDefault()
+        let nombreIngresado = nombre.trim();
+        let apellidoIngresado = apellido.trim();
+        let correoIngresado = correo.trim().toLowerCase();
 
-        let nombreIngresado = nombre.trim()
-        let correoIngresado = correo.trim().toLowerCase()
-
-
-        // VALIDAR NOMBRE
-        if (nombreIngresado == '') {
-
+        // VALIDAR CAMPOS
+        if (nombreIngresado == "" || apellidoIngresado == "" || correoIngresado == "" || password == "" || password2 == "") {
             Swal.fire({
-                icon: 'warning',
-                title: 'Campo vacío',
-                text: 'Por favor ingresa tu nombre'
-            })
-
-            return
+                icon: "warning",
+                title: "Campos obligatorios",
+                text: "Por favor completa todos los campos."
+            });
+            return;
         }
-
 
         // VALIDAR CORREO
-        if (correoIngresado == '') {
-
-            Swal.fire({
-                icon: 'warning',
-                title: 'Campo vacío',
-                text: 'Por favor ingresa tu correo'
-            })
-
-            return
-        }
-
-
-        // VALIDAR FORMATO DEL CORREO
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoIngresado)) {
-
             Swal.fire({
-                icon: 'error',
-                title: 'Correo inválido',
-                text: 'Ingresa un correo electrónico válido'
-            })
-
-            return
+                icon: "error",
+                title: "Correo inválido",
+                text: "Ingresa un correo electrónico válido."
+            });
+            return;
         }
-
 
         // VALIDAR CONTRASEÑA
-        if (password == '') {
-
+        if (password.length < 8) {
             Swal.fire({
-                icon: 'warning',
-                title: 'Campo vacío',
-                text: 'Por favor ingresa una contraseña'
-            })
-
-            return
+                icon: "warning",
+                title: "Contraseña corta",
+                text: "La contraseña debe tener mínimo 8 caracteres."
+            });
+            return;
         }
-
 
         // CONFIRMAR CONTRASEÑA
-        if (password2 == '') {
-
-            Swal.fire({
-                icon: 'warning',
-                title: 'Campo vacío',
-                text: 'Por favor confirma tu contraseña'
-            })
-
-            return
-        }
-
-
-        // COMPROBAR CONTRASEÑAS
         if (password != password2) {
-
             Swal.fire({
-                icon: 'error',
-                title: 'Contraseñas incorrectas',
-                text: 'Las contraseñas no coinciden'
+                icon: "error",
+                title: "Contraseñas diferentes",
+                text: "Las contraseñas no coinciden."
+            });
+            return;
+        }
+
+        // ENVIAR DATOS AL BACKEND
+        let respuesta = await fetch("http://localhost:3000/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nombre: nombreIngresado,
+                apellido: apellidoIngresado,
+                email: correoIngresado,
+                contraseña: password
             })
+        });
 
-            return
-        }
+        let datos = await respuesta.json();
 
-
-        // OBTENER USUARIOS
-        let usuarios = JSON.parse(localStorage.getItem('usuarios')) || []
-
-
-        // COMPROBAR SI EL CORREO YA EXISTE
-        let correoExiste = false
-
-        for (let i = 0; i < usuarios.length; i++) {
-
-            if (usuarios[i].correo.trim().toLowerCase() == correoIngresado) {
-
-                correoExiste = true
-
-                break
-            }
-
-        }
-
-
-        if (correoExiste == true) {
-
+        // COMPROBAR RESPUESTA
+        if (!respuesta.ok) {
             Swal.fire({
-                icon: 'error',
-                title: 'Correo ya registrado',
-                text: 'Este correo ya está registrado'
-            })
-
-            return
+                icon: "error",
+                title: "No se pudo registrar",
+                text: datos.mensaje || "Ocurrió un error al registrar el usuario."
+            });
+            return;
         }
-
-
-        // CREAR USUARIO
-        let usuario = {
-
-            nombre: nombreIngresado,
-            correo: correoIngresado,
-            contraseña: password
-
-        }
-
-
-        usuarios.push(usuario)
-
-
-        // GUARDAR USUARIO
-        localStorage.setItem('usuarios', JSON.stringify(usuarios))
-
 
         // CONFIRMAR REGISTRO
-        Swal.fire({
-            icon: 'success',
-            title: '¡Registro exitoso!',
-            text: 'Usuario registrado correctamente',
-            confirmButtonText: 'Continuar'
-        }).then(() => {
+        await Swal.fire({
+            icon: "success",
+            title: "¡Registro exitoso!",
+            text: "Tu cuenta fue creada correctamente.",
+            confirmButtonText: "Continuar"
+        });
 
-            navigate('/login')
-
-        })
+        navigate("/login");
 
     }
-
-
     return (
 
-        <section className="min-h-[calc(100vh-73px)] bg-[#F5F7FA] flex items-center justify-center px-6 py-12">
+        <div className="min-h-screen w-full bg-[#F6F8FB] grid grid-cols-1 lg:grid-cols-2 p-4 md:p-6 gap-6">
 
-            <div className="bg-white rounded-3xl border border-[#DCEEFF] shadow-lg w-full max-w-md p-8 md:p-10">
+            {/* PANEL IZQUIERDO */}
+            <div className="bg-[#0F2742] text-white rounded-3xl overflow-hidden flex flex-col justify-between min-h-[480px]">
+                <div className="p-8 md:p-12">
 
-
-                {/* TITULO */}
-                <h1 className="text-3xl font-bold text-center text-[#16324F]">
-
-                    Crea
-
-                    <span className="text-[#2F80ED]">
-                        {' '}tu cuenta
-                    </span>
-
-                </h1>
-
-
-                {/* DESCRIPCION */}
-                <p className="text-[#64748B] text-sm text-center mt-3 mb-8">
-
-                    Toca tu instrumento favorito ahora mismo.
-
-                </p>
-
-
-                {/* FORMULARIO */}
-                <form onSubmit={registrarUsuario} className="space-y-5" noValidate>
-
-
-                    {/* NOMBRE */}
-                    <div>
-
-                        <label className="block text-sm font-medium text-[#16324F] mb-2">
-                            Nombre completo
-                        </label>
-
-                        <input
-                            type="text"
-                            value={nombre}
-                            onChange={(evento) => setNombre(evento.target.value)}
-                            placeholder="Ingresa tu nombre"
-                            className="w-full bg-[#F5F7FA] border border-[#DCEEFF] rounded-xl px-4 py-3 text-sm text-[#16324F] focus:outline-none focus:border-[#2F80ED]"
-                        />
-
-                    </div>
-
-
-                    {/* CORREO */}
-                    <div>
-
-                        <label className="block text-sm font-medium text-[#16324F] mb-2">
-                            Correo electrónico
-                        </label>
-
-                        <input
-                            type="email"
-                            value={correo}
-                            onChange={(evento) => setCorreo(evento.target.value)}
-                            placeholder="Ingresa tu correo"
-                            className="w-full bg-[#F5F7FA] border border-[#DCEEFF] rounded-xl px-4 py-3 text-sm text-[#16324F] focus:outline-none focus:border-[#2F80ED]"
-                        />
-
-                    </div>
-
-
-                    {/* CONTRASEÑA */}
-                    <div>
-
-                        <label className="block text-sm font-medium text-[#16324F] mb-2">
-                            Contraseña
-                        </label>
-
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(evento) => setPassword(evento.target.value)}
-                            placeholder="Crea una contraseña"
-                            className="w-full bg-[#F5F7FA] border border-[#DCEEFF] rounded-xl px-4 py-3 text-sm text-[#16324F] focus:outline-none focus:border-[#2F80ED]"
-                        />
-
-                    </div>
-
-
-                    {/* CONFIRMAR CONTRASEÑA */}
-                    <div>
-
-                        <label className="block text-sm font-medium text-[#16324F] mb-2">
-                            Confirmar contraseña
-                        </label>
-
-                        <input
-                            type="password"
-                            value={password2}
-                            onChange={(evento) => setPassword2(evento.target.value)}
-                            placeholder="Confirma tu contraseña"
-                            className="w-full bg-[#F5F7FA] border border-[#DCEEFF] rounded-xl px-4 py-3 text-sm text-[#16324F] focus:outline-none focus:border-[#2F80ED]"
-                        />
-
-                    </div>
-
-
-                    {/* BOTON */}
-                    <button
-                        type="submit"
-                        className="w-full bg-[#2F80ED] hover:bg-[#16324F] transition text-white text-sm font-semibold rounded-xl py-3.5 mt-2"
-                    >
-
-                        CREAR CUENTA
-
-                    </button>
-
-                </form>
-
-
-                {/* INICIAR SESION */}
-                <p className="text-center text-[#64748B] text-sm mt-6">
-
-                    ¿Ya tienes cuenta?
-
-                    {' '}
-
-                    <Link
-                        to="/login"
-                        className="text-[#2F80ED] font-semibold hover:text-[#16324F]"
-                    >
-                        Inicia sesión
+                    {/* LOGO */}
+                    <Link to="/" className="inline-flex items-center gap-3">
+                        <span className="text-4xl leading-none text-[#7B74FF] font-bold"> ♫</span>
+                        <span className="text-2xl font-bold tracking-tight"> PlayNote
+                            <span className="text-[#2F80ED]">Music</span>
+                        </span>
                     </Link>
 
-                </p>
+                    <div className="w-9 h-1 bg-[#6C63FF] rounded-full mt-12 mb-6" />
+                    <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
+                        Comienza tu <br />
+                        <span className="text-[#2F80ED]">
+                            aventura musical.
+                        </span>
 
+                    </h1>
+                    <p className="text-slate-300 text-base max-w-md">
+                        Crea tu cuenta y descubre todo lo que puedes aprender con la música.
+                    </p>
+                </div>
+
+                {/* PIANO */}
+                <div className="relative h-32 w-full flex gap-1 pt-2">
+
+                    <div className="flex-1 bg-[#1B3554] rounded-b-lg" />
+                    <div className="flex-1 bg-[#1B3554] rounded-b-lg" />
+                    <div className="flex-1 bg-[#2F80ED] rounded-b-lg" />
+                    <div className="flex-1 bg-[#1B3554] rounded-b-lg" />
+                    <div className="flex-1 bg-[#1B3554] rounded-b-lg" />
+                    <div className="flex-1 bg-[#1B3554] rounded-b-lg" />
+                    <div className="flex-1 bg-[#1B3554] rounded-b-lg" />
+                    <div className="flex-1 bg-[#7B74FF] rounded-b-lg" />
+                    <div className="flex-1 bg-[#1B3554] rounded-b-lg" />
+                    <div className="flex-1 bg-[#1B3554] rounded-b-lg" />
+
+                    <div className="absolute top-0 left-[7.5%] w-[4.5%] h-20 bg-[#081728] rounded-b-md" />
+                    <div className="absolute top-0 left-[17.5%] w-[4.5%] h-20 bg-[#081728] rounded-b-md" />
+                    <div className="absolute top-0 left-[37.5%] w-[4.5%] h-20 bg-[#081728] rounded-b-md" />
+                    <div className="absolute top-0 left-[47.5%] w-[4.5%] h-20 bg-[#081728] rounded-b-md" />
+                    <div className="absolute top-0 left-[67.5%] w-[4.5%] h-20 bg-[#081728] rounded-b-md" />
+                    <div className="absolute top-0 left-[77.5%] w-[4.5%] h-20 bg-[#081728] rounded-b-md" />
+                    <div className="absolute top-0 left-[87.5%] w-[4.5%] h-20 bg-[#081728] rounded-b-md" />
+
+                </div>
 
             </div>
 
-        </section>
+            {/* PANEL DERECHO */}
+            <div className="flex items-center justify-center p-4">
 
-    )
+                <div className="w-full max-w-md bg-white rounded-3xl shadow-sm border border-slate-100 p-7 md:p-9">
 
+                    <h2 className="text-2xl font-bold text-[#16324F] mb-2">
+                        Crear una cuenta
+                    </h2>
+
+                    <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+                        Regístrate para comenzar tu aprendizaje musical.
+                    </p>
+
+                    {/* FORMULARIO */}
+                    <form onSubmit={registrarUsuario}>
+
+                        {/* NOMBRE */}
+                        <div className="mb-4">
+
+                            <label className="block text-xs font-semibold text-[#16324F] mb-1.5">
+                                Nombre
+                            </label>
+                            <input type="text" placeholder="Ingresa tu nombre" value={nombre} onChange={(evento) => setNombre(evento.target.value)} className="w-full px-4 py-3 text-sm bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#2F80ED]"/>
+                        </div>
+
+                        {/* APELLIDO */}
+                        <div className="mb-4">
+                            <label className="block text-xs font-semibold text-[#16324F] mb-1.5">
+                                Apellido
+                            </label>
+                            <input type="text" placeholder="Ingresa tu apellido" value={apellido} onChange={(evento) => setApellido(evento.target.value)} className="w-full px-4 py-3 text-sm bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#2F80ED]"/>
+                        </div>
+
+                        {/* CORREO */}
+                        <div className="mb-4">
+                            <label className="block text-xs font-semibold text-[#16324F] mb-1.5">
+                                Correo electrónico
+                            </label>
+                            <input type="email" placeholder="usuario@correo.com" value={correo} onChange={(evento) => setCorreo(evento.target.value)} className="w-full px-4 py-3 text-sm bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#2F80ED]"/>
+                        </div>
+
+                        {/* CONTRASEÑA */}
+                        <div className="mb-4">
+                            <label className="block text-xs font-semibold text-[#16324F] mb-1.5">
+                                Contraseña
+                            </label>
+                            <input type="password" placeholder="Mínimo 8 caracteres" value={password} onChange={(evento) => setPassword(evento.target.value)} className="w-full px-4 py-3 text-sm bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#2F80ED]"/>
+                        </div>
+
+                        {/* CONFIRMAR CONTRASEÑA */}
+                        <div className="mb-5">
+
+                            <label className="block text-xs font-semibold text-[#16324F] mb-1.5">
+                                Confirmar contraseña
+                            </label>
+                            <input type="password" placeholder="Repite tu contraseña" value={password2} onChange={(evento) => setPassword2(evento.target.value)}  className="w-full px-4 py-3 text-sm bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#2F80ED]"/>
+                        </div>
+
+                        <button type="submit" className="w-full py-3 px-4 bg-[#2F80ED] hover:bg-[#1E6CD6] text-white text-sm font-semibold rounded-xl transition cursor-pointer">
+                            Crear cuenta →
+                        </button>
+                    </form>
+
+                    {/* IR AL LOGIN */}
+                    <div className="text-center mt-5">
+                        <p className="text-xs text-slate-500">
+                            ¿Ya tienes una cuenta?
+                        </p>
+                        <Link to="/login"  className="text-xs font-medium text-[#2F80ED] hover:underline cursor-pointer">
+                            Inicia sesión
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
 }
-
-export default Registro
+export default Registro;
