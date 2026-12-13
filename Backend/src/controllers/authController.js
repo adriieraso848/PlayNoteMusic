@@ -8,9 +8,7 @@ class AuthController {
 
     // Registrar usuario
     registrarse = async (req, res) => {
-
         let { nombre, apellido, email, contraseña } = req.body;
-
         if (!nombre || !apellido || !email || !contraseña) {
             return res.status(400).json({
                 mensaje: "Todos los campos son obligatorios"
@@ -42,7 +40,6 @@ class AuthController {
         }
 
         let passwordEncriptada = await bcrypt.hash(contraseña, 10);
-
         let nuevoUsuario = await Usuario.create({
             nombre: nombre,
             apellido: apellido,
@@ -68,9 +65,7 @@ class AuthController {
 
     // Iniciar sesión
     iniciarSesion = async (req, res) => {
-
         let { email, contraseña } = req.body;
-
         if (!email || !contraseña) {
             return res.status(400).json({
                 mensaje: "El correo y la contraseña son obligatorios"

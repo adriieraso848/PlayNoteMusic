@@ -1,5 +1,5 @@
 const { DataTypes } = require('sequelize')
-const sequelize = require('../config/database')
+const { sequelize } = require('../conexion/db')
 
 const Perfil = sequelize.define('Perfil', {
   IdPerfil: {

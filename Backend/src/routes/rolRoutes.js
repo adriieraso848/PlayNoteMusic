@@ -1,5 +1,8 @@
+
 const express = require("express");
 const router = express.Router();
+
+const verificarToken = require("../middlewares/verificarToken");
 
 const {
     crearRol,
@@ -9,19 +12,26 @@ const {
     eliminarRol
 } = require("../controllers/rolController");
 
-// Crear un rol
+// COMPROBAR QUE SEA ADMINISTRADOR
+function verificarAdmin(req, res, next) {
+    if (Number(req.usuario.idRol) != 3) {
+        return res.status(403).json({
+            mensaje: "No tienes permisos de administrador"
+        });
+    }
+
+    next();
+
+}
+// PROTEGER TODAS LAS RUTAS
+router.use(verificarToken);
+router.use(verificarAdmin);
+
+
 router.post("/", crearRol);
-
-// Consultar todos los roles
 router.get("/", obtenerRoles);
-
-// Consultar un rol por su ID
 router.get("/:id", obtenerRolPorId);
-
-// Actualizar un rol
 router.put("/:id", actualizarRol);
-
-// Eliminar un rol
 router.delete("/:id", eliminarRol);
 
 module.exports = router;

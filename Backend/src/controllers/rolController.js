@@ -5,7 +5,6 @@ const Usuario = require("../models/usuarioModel");
 const crearRol = async (req, res) => {
     try {
         const { nombreRol, descripcion } = req.body;
-
         if (!nombreRol || nombreRol.trim() === "") {
             return res.status(400).json({
                 mensaje: "El nombre del rol es obligatorio"
@@ -45,7 +44,6 @@ const crearRol = async (req, res) => {
 const obtenerRoles = async (req, res) => {
     try {
         const roles = await Rol.findAll();
-
         return res.json(roles);
 
     } catch (error) {
@@ -60,9 +58,7 @@ const obtenerRoles = async (req, res) => {
 const obtenerRolPorId = async (req, res) => {
     try {
         const { id } = req.params;
-
         const rol = await Rol.findByPk(id);
-
         if (!rol) {
             return res.status(404).json({
                 mensaje: "Rol no encontrado"
@@ -84,7 +80,6 @@ const actualizarRol = async (req, res) => {
     try {
         const { id } = req.params;
         const { nombreRol, descripcion } = req.body;
-
         if (!nombreRol || nombreRol.trim() === "") {
             return res.status(400).json({
                 mensaje: "El nombre del rol es obligatorio"
@@ -92,7 +87,6 @@ const actualizarRol = async (req, res) => {
         }
 
         const rol = await Rol.findByPk(id);
-
         if (!rol) {
             return res.status(404).json({
                 mensaje: "Rol no encontrado"
@@ -102,7 +96,6 @@ const actualizarRol = async (req, res) => {
         const rolExistente = await Rol.findOne({
             where: { nombreRol: nombreRol.trim() }
         });
-
         if (rolExistente && rolExistente.idRol !== rol.idRol) {
             return res.status(400).json({
                 mensaje: "Este nombre de rol ya existe"
@@ -110,8 +103,7 @@ const actualizarRol = async (req, res) => {
         }
 
         rol.nombreRol = nombreRol.trim();
-        rol.descripcion = descripcion;
-
+        rol.descripcion = descripcion
         await rol.save();
 
         return res.json({

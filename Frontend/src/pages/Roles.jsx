@@ -1,7 +1,11 @@
+
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Swal from 'sweetalert2'
 
 function Roles() {
+
+    const navigate = useNavigate()
 
     const [roles, setRoles] = useState([])
 
@@ -14,23 +18,42 @@ function Roles() {
     // CONSULTAR LOS ROLES
     async function obtenerRoles() {
 
-        try {
+        let token = localStorage.getItem('token')
 
-            const respuesta = await fetch('http://localhost:3000/api/roles')
+        if (!token) {
 
-            const datos = await respuesta.json()
+            Swal.fire({
+                icon: 'warning',
+                title: 'Inicia sesión',
+                text: 'Debes iniciar sesión para continuar.'
+            })
 
-            if (!respuesta.ok) {
-                throw new Error(datos.mensaje || 'Error al consultar los roles')
+            navigate('/login')
+            return
+        }
+
+        let respuesta = await fetch('http://localhost:3000/api/roles', {
+
+            headers: {
+                'Authorization': 'Bearer ' + token
             }
 
-            setRoles(datos)
+        })
 
-        } catch (error) {
+        let datos = await respuesta.json()
 
-            console.log('Error:', error.message)
+        if (!respuesta.ok) {
 
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: datos.mensaje || 'No se pudieron consultar los roles.'
+            })
+
+            return
         }
+
+        setRoles(datos)
 
     }
 
@@ -69,6 +92,8 @@ function Roles() {
             return
         }
 
+        let token = localStorage.getItem('token')
+
         let url = 'http://localhost:3000/api/roles'
         let metodo = 'POST'
 
@@ -79,49 +104,43 @@ function Roles() {
 
         }
 
-        try {
+        let respuesta = await fetch(url, {
 
-            const respuesta = await fetch(url, {
+            method: metodo,
 
-                method: metodo,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
 
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-
-                body: JSON.stringify({
-                    nombre: nombre.trim(),
-                    descripcion: descripcion.trim()
-                })
-
+            body: JSON.stringify({
+                nombreRol: nombre.trim(),
+                descripcion: descripcion.trim()
             })
 
-            const datos = await respuesta.json()
+        })
 
-            if (!respuesta.ok) {
+        let datos = await respuesta.json()
 
-                throw new Error(datos.mensaje || 'No se pudo guardar el rol')
-
-            }
-
-            Swal.fire({
-                icon: 'success',
-                title: 'Correcto',
-                text: datos.mensaje
-            })
-
-            limpiarFormulario()
-            obtenerRoles()
-
-        } catch (error) {
+        if (!respuesta.ok) {
 
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
-                text: error.message
+                text: datos.mensaje || 'No se pudo guardar el rol.'
             })
 
+            return
         }
+
+        await Swal.fire({
+            icon: 'success',
+            title: 'Correcto',
+            text: datos.mensaje
+        })
+
+        limpiarFormulario()
+        obtenerRoles()
 
     }
 
@@ -129,8 +148,8 @@ function Roles() {
     // CARGAR LOS DATOS PARA EDITAR
     function editarRol(rol) {
 
-        setIdEditar(rol.id)
-        setNombre(rol.nombre)
+        setIdEditar(rol.idRol)
+        setNombre(rol.nombreRol)
         setDescripcion(rol.descripcion || '')
 
     }
@@ -154,40 +173,41 @@ function Roles() {
             return
         }
 
-        try {
+        let token = localStorage.getItem('token')
 
-            const respuesta = await fetch(
-                'http://localhost:3000/api/roles/' + id,
-                {
-                    method: 'DELETE'
+        let respuesta = await fetch(
+            'http://localhost:3000/api/roles/' + id,
+            {
+
+                method: 'DELETE',
+
+                headers: {
+                    'Authorization': 'Bearer ' + token
                 }
-            )
-
-            const datos = await respuesta.json()
-
-            if (!respuesta.ok) {
-
-                throw new Error(datos.mensaje || 'No se pudo eliminar el rol')
 
             }
+        )
 
-            Swal.fire({
-                icon: 'success',
-                title: 'Correcto',
-                text: datos.mensaje
-            })
+        let datos = await respuesta.json()
 
-            obtenerRoles()
-
-        } catch (error) {
+        if (!respuesta.ok) {
 
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
-                text: error.message
+                text: datos.mensaje || 'No se pudo eliminar el rol.'
             })
 
+            return
         }
+
+        await Swal.fire({
+            icon: 'success',
+            title: 'Correcto',
+            text: datos.mensaje
+        })
+
+        obtenerRoles()
 
     }
 
@@ -332,12 +352,12 @@ function Roles() {
 
                                     roles.map((rol) => (
 
-                                        <tr key={rol.id} className="border-b border-[#DCEEFF]">
+                                        <tr key={rol.idRol} className="border-b border-[#DCEEFF]">
 
-                                            <td className="p-4">{rol.id}</td>
+                                            <td className="p-4">{rol.idRol}</td>
 
                                             <td className="p-4 font-semibold text-[#16324F]">
-                                                {rol.nombre}
+                                                {rol.nombreRol}
                                             </td>
 
                                             <td className="p-4 text-[#64748B]">
@@ -349,6 +369,7 @@ function Roles() {
                                                 <div className="flex gap-2">
 
                                                     <button
+                                                        type="button"
                                                         onClick={() => editarRol(rol)}
                                                         className="bg-blue-100 text-blue-700 px-3 py-2 rounded-lg"
                                                     >
@@ -356,36 +377,24 @@ function Roles() {
                                                     </button>
 
                                                     <button
-                                                        onClick={() => eliminarRol(rol.id)}
+                                                        type="button"
+                                                        onClick={() => eliminarRol(rol.idRol)}
                                                         className="bg-red-100 text-red-700 px-3 py-2 rounded-lg"
                                                     >
                                                         Eliminar
                                                     </button>
-
                                                 </div>
-
                                             </td>
-
                                         </tr>
-
                                     ))
-
                                 )}
 
                             </tbody>
-
                         </table>
-
                     </div>
-
                 </div>
-
             </div>
-
         </section>
-
     )
-
 }
-
 export default Roles
